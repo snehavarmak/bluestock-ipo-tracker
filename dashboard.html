@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock | IPO Dashboard</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: block;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202b45;
+        }
+
+        /* HEADER */
+
+        .top-header {
+            background: #38317f;
+            color: white;
+            min-height: 125px;
+            padding: 25px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .menu-btn {
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 11px;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .header-title,
+        .header-title h1,
+        .header-title p {
+            text-align: left;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 30px;
+            color: white;
+        }
+
+        .header-title p {
+            margin: 8px 0 0;
+            color: #e0e1ff;
+            font-size: 15px;
+        }
+
+        /* SIDE MENU */
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 99;
+            display: none;
+        }
+
+        .menu-overlay.show {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: white;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            transition: left 0.3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .sidebar-header h2 {
+            color: #38317f;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .close-menu {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #555;
+            width: auto !important;
+            padding: 0 !important;
+        }
+
+        .menu-label {
+            color: #8991a3;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 12px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a,
+        .sidebar button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #47516a;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active,
+        .sidebar button:hover {
+            background: #eeedff;
+            color: #5140d9;
+        }
+
+        .menu-spacer {
+            flex: 1;
+        }
+
+        .sidebar .logout-link {
+            color: #d93434;
+        }
+
+        .sidebar .help-link {
+            background: #f1efff;
+            color: #5140d9;
+        }
+
+        /* DASHBOARD CONTENT */
+
+        .main {
+            padding: 30px 32px;
+            width: 100%;
+        }
+
+        .dashboard-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .dashboard-heading h2 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .dashboard-heading p {
+            color: #788198;
+            margin: 8px 0 0;
+        }
+
+        .user-info {
+            background: white;
+            padding: 13px 18px;
+            border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            padding: 24px;
+            background: white;
+            border-radius: 14px;
+            border-top: 4px solid #5140e8;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, 0.05);
+        }
+
+        .stat-card p {
+            color: #788198;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .stat-card h2 {
+            font-size: 32px;
+            margin: 18px 0 0;
+        }
+
+        /* IPO OVERVIEW */
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, 0.05);
+            overflow-x: auto;
+        }
+
+        .panel h2 {
+            margin: 0 0 20px;
+            font-size: 24px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 550px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        th {
+            color: #788198;
+            font-size: 14px;
+        }
+
+        td {
+            font-size: 15px;
+        }
+
+
+        /* TRADE JOURNAL SUMMARY */
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 16px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .section-head a {
+            color: #5140d9;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .pos {
+            color: #059669;
+        }
+
+        .neg {
+            color: #dc2626;
+        }
+
+        .panel+.panel,
+        .stats+.panel {
+            margin-top: 0;
+        }
+
+        .tj-block {
+            margin-bottom: 30px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .top-header {
+                padding: 20px 16px;
+                gap: 14px;
+            }
+
+            .header-title h1 {
+                font-size: 23px;
+            }
+
+            .header-title p {
+                font-size: 13px;
+            }
+
+            .menu-btn {
+                width: 45px;
+                height: 45px;
+            }
+
+            .main {
+                padding: 22px 16px;
+            }
+
+            .dashboard-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .stats {
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-card h2 {
+                font-size: 26px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-header">
+            <h2>Bluestock</h2>
+            <button class="close-menu" id="closeMenu" aria-label="Close navigation menu">&times;</button>
+        </div>
+
+        <p class="menu-label">NAVIGATE</p>
+
+        <a href="dashboard.html" class="active">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="trade-journal.html">
+            <span>▤</span> Trade Journal
+        </a>
+
+        <a href="fii-dii.html">
+            <span>↗</span> FII/DII Tracker
+        </a>
+
+        <a href="ipo.html">
+            <span>▣</span> IPO Listings
+        </a>
+
+        <a href="market-radar.html">
+            <span>▥</span> Market Radar
+        </a>
+
+        <a href="news.html">
+            <span>▧</span> Market News
+        </a>
+
+        <a href="tools.html">
+            <span>▦</span> Tools
+        </a>
+
+        <div class="menu-spacer"></div>
+
+        <a href="profile.html">
+            <span>♙</span> Profile
+        </a>
+
+        <button class="logout-link" id="logoutBtn">
+            <span>⇥</span> Logout
+        </button>
+
+        <a href="help.html" class="help-link">
+            <span>ⓘ</span> Help &amp; Tools
+        </a>
+
+    </aside>
+
+    <!-- TOP HEADER -->
+
+    <header class="top-header">
+
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">
+            ☰
+        </button>
+
+        <div class="header-title">
+            <h1>IPO Tracker</h1>
+            <p>Track and manage your IPO investments</p>
+        </div>
+
+    </header>
+
+    <!-- DASHBOARD CONTENT -->
+
+    <main class="main">
+
+        <header class="dashboard-heading">
+
+            <div>
+                <h2>Dashboard</h2>
+                <p>Welcome to your IPO management workspace.</p>
+            </div>
+
+            <div class="user-info" id="userInfo">
+                Loading user...
+            </div>
+
+        </header>
+
+        <!-- STATISTICS CARDS -->
+
+        <section class="stats">
+
+            <article class="stat-card">
+                <p>Total IPOs</p>
+                <h2 id="totalCount">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Open IPOs</p>
+                <h2 id="openCount">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Upcoming IPOs</p>
+                <h2 id="upcomingCount">0</h2>
+            </article>
+
+            <article class="stat-card">
+                <p>Listed IPOs</p>
+                <h2 id="listedCount">0</h2>
+            </article>
+
+        </section>
+
+        <!-- TRADE JOURNAL SUMMARY -->
+
+        <section class="tj-block">
+
+            <div class="section-head">
+                <h2>Trade Journal</h2>
+                <a href="trade-journal.html">Open journal →</a>
+            </div>
+
+            <div class="stats">
+
+                <article class="stat-card">
+                    <p>Total Trades</p>
+                    <h2 id="tjTotal">0</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Win Rate</p>
+                    <h2 id="tjWin">0%</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Net P&amp;L</p>
+                    <h2 id="tjNet">₹0</h2>
+                </article>
+
+                <article class="stat-card">
+                    <p>Open Trades</p>
+                    <h2 id="tjOpen">0</h2>
+                </article>
+
+            </div>
+
+            <section class="panel">
+
+                <h2>Recent Trades</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Symbol</th>
+                            <th>Side</th>
+                            <th>Qty</th>
+                            <th>P&amp;L</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tjRecent">
+                        <tr>
+                            <td colspan="5">Loading trades...</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </section>
+
+        </section>
+
+        <!-- IPO OVERVIEW TABLE -->
+
+        <section class="panel">
+
+            <h2>IPO Overview</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Symbol</th>
+                        <th>Price Band (₹)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ipoPreview">
+                    <tr>
+                        <td colspan="4">Loading IPO records...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+    <!-- HAMBURGER MENU SCRIPT -->
+
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("menuOverlay");
+
+        const menuBtn = document.getElementById("menuBtn");
+        const closeMenu = document.getElementById("closeMenu");
+
+        function openSidebar() {
+            sidebar.classList.add("open");
+            overlay.classList.add("show");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("open");
+            overlay.classList.remove("show");
+        }
+
+        menuBtn.addEventListener("click", openSidebar);
+        closeMenu.addEventListener("click", closeSidebar);
+        overlay.addEventListener("click", closeSidebar);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+        });
+    </script>
+
+    <!-- EXISTING DASHBOARD JAVASCRIPT -->
+
+    <script src="js/dashboard.js"></script>
+    <script src="js/dashboard-trades.js"></script>
+
+</body>
+
+</html>

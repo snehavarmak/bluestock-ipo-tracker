@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock | Market Radar</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202b45
+        }
+
+        .top-header {
+            background: #38317f;
+            color: #fff;
+            min-height: 125px;
+            padding: 25px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-radius: 0 0 14px 14px
+        }
+
+        .menu-btn {
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            border-radius: 11px;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, .22)
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 30px
+        }
+
+        .header-title p {
+            margin: 8px 0 0;
+            color: #e0e1ff;
+            font-size: 15px
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            z-index: 99;
+            display: none
+        }
+
+        .menu-overlay.show {
+            display: block
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: #fff;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            transition: left .3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, .08)
+        }
+
+        .sidebar.open {
+            left: 0
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px
+        }
+
+        .sidebar-header h2 {
+            color: #38317f;
+            margin: 0;
+            font-size: 24px
+        }
+
+        .close-menu {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #555;
+            width: auto !important;
+            padding: 0 !important
+        }
+
+        .menu-label {
+            color: #8991a3;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 12px;
+            letter-spacing: 1px
+        }
+
+        .sidebar a,
+        .sidebar button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #47516a;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active,
+        .sidebar button:hover {
+            background: #eeedff;
+            color: #5140d9
+        }
+
+        .menu-spacer {
+            flex: 1
+        }
+
+        .sidebar .logout-link {
+            color: #d93434
+        }
+
+        .sidebar .help-link {
+            background: #f1efff;
+            color: #5140d9
+        }
+
+        .main {
+            padding: 30px 32px
+        }
+
+        .heading h2 {
+            margin: 0;
+            font-size: 27px
+        }
+
+        .heading p {
+            color: #788198;
+            margin: 8px 0 22px
+        }
+
+        .pos {
+            color: #059669
+        }
+
+        .neg {
+            color: #dc2626
+        }
+
+        .indices {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 24px
+        }
+
+        .idx {
+            padding: 20px;
+            background: #fff;
+            border-radius: 14px;
+            border-top: 4px solid #5140e8;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .05)
+        }
+
+        .idx p {
+            margin: 0;
+            color: #788198;
+            font-size: 14px
+        }
+
+        .idx h2 {
+            margin: 12px 0 4px;
+            font-size: 25px
+        }
+
+        .idx span {
+            font-size: 14px;
+            font-weight: bold
+        }
+
+        .panel {
+            background: #fff;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .05);
+            margin-bottom: 24px
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px
+        }
+
+        .panel-head h2 {
+            margin: 0;
+            font-size: 20px
+        }
+
+        .heat {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px
+        }
+
+        .tile {
+            padding: 16px 14px;
+            border-radius: 11px;
+            color: #fff;
+            min-height: 84px
+        }
+
+        .tile b {
+            display: block;
+            font-size: 14px
+        }
+
+        .tile span {
+            display: block;
+            margin-top: 8px;
+            font-size: 20px;
+            font-weight: bold
+        }
+
+        .cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            background: #f1f2f9;
+            padding: 4px;
+            border-radius: 9px
+        }
+
+        .tabs button {
+            border: 0;
+            background: transparent;
+            padding: 8px 16px;
+            border-radius: 7px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #47516a
+        }
+
+        .tabs button.on {
+            background: #5140d9;
+            color: #fff
+        }
+
+        .tw {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left
+        }
+
+        th,
+        td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+            white-space: nowrap
+        }
+
+        th {
+            color: #788198;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .05em
+        }
+
+        .sym {
+            font-weight: bold
+        }
+
+        .sub {
+            display: block;
+            color: #788198;
+            font-size: 12px;
+            font-weight: normal
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold
+        }
+
+        .chip.g {
+            background: #d1fae5;
+            color: #065f46
+        }
+
+        .chip.r {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .btn {
+            background: #5140d9;
+            color: #fff;
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            background: #4234b8
+        }
+
+        .btn.ghost {
+            background: #fff;
+            color: #47516a;
+            border: 1px solid #d7ddeb
+        }
+
+        .lnk {
+            background: none;
+            border: 0;
+            cursor: pointer;
+            font-size: 13px;
+            color: #5140d9;
+            margin-right: 8px
+        }
+
+        .lnk.d {
+            color: #c43131
+        }
+
+        .empty {
+            text-align: center;
+            color: #788198;
+            padding: 28px;
+            display: none
+        }
+
+        .note {
+            color: #788198;
+            font-size: 12px;
+            margin: 12px 0 0
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: #10182899;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .modal.on {
+            display: flex
+        }
+
+        .box {
+            width: 100%;
+            max-width: 460px;
+            background: #fff;
+            padding: 24px;
+            border-radius: 14px
+        }
+
+        .box h2 {
+            margin: 0 0 16px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px
+        }
+
+        .grid label {
+            font-size: 13px;
+            color: #47516a
+        }
+
+        .grid input {
+            width: 100%;
+            margin-top: 6px;
+            padding: 10px;
+            border: 1px solid #d7ddeb;
+            border-radius: 8px;
+            font-size: 14px
+        }
+
+        .grid .full {
+            grid-column: 1/-1
+        }
+
+        .foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px
+        }
+
+        @media(max-width:900px) {
+            .indices {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .cols {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:600px) {
+            .top-header {
+                padding: 20px 16px;
+                gap: 14px
+            }
+
+            .header-title h1 {
+                font-size: 23px
+            }
+
+            .header-title p {
+                font-size: 13px
+            }
+
+            .menu-btn {
+                width: 45px;
+                height: 45px
+            }
+
+            .main {
+                padding: 22px 16px
+            }
+
+            .indices {
+                gap: 12px
+            }
+
+            .idx {
+                padding: 14px
+            }
+
+            .idx h2 {
+                font-size: 19px
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Bluestock</h2><button class="close-menu" id="closeMenu">&times;</button>
+        </div>
+        <p class="menu-label">NAVIGATE</p>
+        <a href="dashboard.html"><span>▦</span> Dashboard</a>
+        <a href="trade-journal.html"><span>▤</span> Trade Journal</a>
+        <a href="fii-dii.html"><span>↗</span> FII/DII Tracker</a>
+        <a href="ipo.html"><span>▣</span> IPO Listings</a>
+        <a href="market-radar.html" class="active"><span>▥</span> Market Radar</a>
+        <a href="news.html"><span>▧</span> Market News</a>
+        <a href="tools.html"><span>▦</span> Tools</a>
+        <div class="menu-spacer"></div>
+        <a href="profile.html"><span>♙</span> Profile</a>
+        <button class="logout-link" id="logoutBtn"><span>⇥</span> Logout</button>
+        <a href="help.html" class="help-link"><span>ⓘ</span> Help &amp; Tools</a>
+    </aside>
+
+    <header class="top-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">☰</button>
+        <div class="header-title">
+            <h1>Market Radar</h1>
+            <p>Indices, sectors, top movers and your watchlist</p>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="heading">
+            <h2>Market Overview</h2>
+            <p id="sub">Loading market data…</p>
+        </div>
+
+        <section class="indices" id="indices"></section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Sector Heatmap</h2>
+            </div>
+            <div class="heat" id="heat"></div>
+        </section>
+
+        <div class="cols">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Top Movers</h2>
+                    <div class="tabs"><button id="tG" class="on" onclick="setTab('g')">Gainers</button><button id="tL"
+                            onclick="setTab('l')">Losers</button></div>
+                </div>
+                <div class="tw">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Stock</th>
+                                <th>Price (₹)</th>
+                                <th>Change</th>
+                            </tr>
+                        </thead>
+                        <tbody id="movers"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>My Watchlist</h2><button class="btn" onclick="openModal()">+ Add Stock</button>
+                </div>
+                <div class="tw">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Stock</th>
+                                <th>Price (₹)</th>
+                                <th>Target (₹)</th>
+                                <th>To target</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="wl"></tbody>
+                    </table>
+                </div>
+                <div class="empty" id="wlEmpty">Your watchlist is empty. Click <b>+ Add Stock</b>.</div>
+                <p class="note">When live data is on, watchlist prices update by themselves every minute. Prices are
+                    delayed and for information only, not financial advice.</p>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+        <div class="box">
+            <h2 id="mTitle">Add to Watchlist</h2>
+            <div class="grid">
+                <label class="full">Symbol<input id="fSym" placeholder="e.g. RELIANCE" maxlength="20"></label>
+                <label>Current price (₹) <span style="color:#8991a3">(optional when live)</span><input type="number"
+                        id="fPrice" step="any" min="0"></label>
+                <label>Target price (₹)<input type="number" id="fTarget" step="any" min="0"></label>
+            </div>
+            <div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn"
+                    onclick="saveStock()">Save</button></div>
+        </div>
+    </div>
+
+    <script>
+        const sb = document.getElementById('sidebar'), ov = document.getElementById('menuOverlay');
+        const openSb = () => { sb.classList.add('open'); ov.classList.add('show') };
+        const closeSb = () => { sb.classList.remove('open'); ov.classList.remove('show') };
+        menuBtn.onclick = openSb; closeMenu.onclick = closeSb; ov.onclick = closeSb;
+        logoutBtn.onclick = () => { localStorage.removeItem('bs_token'); localStorage.removeItem('bs_ses'); location.href = 'index.html' };
+
+        const $ = id => document.getElementById(id);
+        const num = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const pct = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+        const cls = n => n >= 0 ? 'pos' : 'neg';
+
+        const API = 'http://localhost:5000/api';
+        const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        // ---- Sample data (used only when live data cannot be loaded) ----
+        const SAMPLE = {
+            indices: [['NIFTY 50', 24680.4, 0.62], ['SENSEX', 81240.1, 0.55], ['BANK NIFTY', 53120.8, -0.28], ['NIFTY IT', 41950.3, 1.14]],
+            sectors: [['IT', 1.14], ['Banks', -0.28], ['Auto', 0.87], ['Pharma', 0.41], ['FMCG', -0.12], ['Metal', -1.36], ['Energy', 0.23], ['Realty', 1.92], ['Infra', 0.64], ['Media', -0.74]],
+            stocks: [['TATAMOTORS', 'Tata Motors', 912.4, 3.8], ['INFY', 'Infosys', 1884.2, 2.9], ['HCLTECH', 'HCL Tech', 1762.5, 2.4], ['DLF', 'DLF Ltd', 845.3, 2.2], ['SUNPHARMA', 'Sun Pharma', 1745.8, 1.7],
+            ['SBIN', 'State Bank of India', 812.6, -2.6], ['TATASTEEL', 'Tata Steel', 151.2, -2.3], ['HDFCBANK', 'HDFC Bank', 1698.4, -1.5], ['HINDALCO', 'Hindalco', 684.9, -1.4], ['ITC', 'ITC Ltd', 468.1, -0.9]]
+        };
+        let INDICES = SAMPLE.indices, SECTORS = SAMPLE.sectors, STOCKS = SAMPLE.stocks;
+        let live = false, LIVE_Q = {};
+        let tab = 'g';
+
+        async function getJSON(path) {
+            const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 25000);
+            try {
+                const r = await fetch(API + path, { signal: ctrl.signal });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.message || 'Request failed');
+                return d;
+            } finally { clearTimeout(timer); }
+        }
+
+        function setTab(t) { tab = t; tG.classList.toggle('on', t === 'g'); tL.classList.toggle('on', t === 'l'); renderMovers() }
+
+        function renderTop() {
+            $('indices').innerHTML = INDICES.map(([n, v, c]) => `<div class="idx"><p>${esc(n)}</p><h2>${num(v)}</h2><span class="${cls(c)}">${c >= 0 ? '▲' : '▼'} ${pct(c)}</span></div>`).join('') || '<p style="color:#788198">No index data.</p>';
+            $('heat').innerHTML = SECTORS.map(([n, c]) => {
+                const a = Math.min(Math.abs(c) / 2, 1), bg = c >= 0 ? `rgba(5,150,105,${.45 + a * .55})` : `rgba(220,38,38,${.45 + a * .55})`;
+                return `<div class="tile" style="background:${bg}"><b>${esc(n)}</b><span>${pct(c)}</span></div>`;
+            }).join('');
+        }
+        function renderMovers() {
+            const rows = STOCKS.filter(s => tab === 'g' ? s[3] > 0 : s[3] < 0).sort((a, b) => tab === 'g' ? b[3] - a[3] : a[3] - b[3]).slice(0, 6);
+            $('movers').innerHTML = rows.map(([s, n, p, c]) => `<tr><td><span class="sym">${esc(s)}</span><span class="sub">${esc(n)}</span></td><td>${num(p)}</td><td><span class="chip ${c >= 0 ? 'g' : 'r'}">${pct(c)}</span></td></tr>`).join('')
+                || '<tr><td colspan="3" style="color:#788198">None right now.</td></tr>';
+        }
+
+        async function loadMarket() {
+            try {
+                const d = await getJSON('/market');
+                INDICES = d.indices.map(x => [x.name, x.price, x.change]);
+                SECTORS = d.sectors.map(x => [x.name, x.change]);
+                STOCKS = d.stocks.map(x => [x.symbol, x.name, x.price, x.change]);
+                live = true;
+                $('sub').innerHTML = '<span class="pos">● Live</span> · delayed prices from Yahoo Finance · updated ' +
+                    new Date(d.updated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) +
+                    (d.failed ? ' · ' + d.failed + ' symbols unavailable' : '');
+            } catch (e) {
+                live = false;
+                INDICES = SAMPLE.indices; SECTORS = SAMPLE.sectors; STOCKS = SAMPLE.stocks;
+                $('sub').innerHTML = '<span class="neg">Live data unavailable</span> (' + esc(e.message === 'Failed to fetch' ? 'backend not running' : e.message) + '). Showing sample data, not real prices.';
+            }
+            renderTop(); renderMovers();
+            await loadQuotes(); renderWl();
+        }
+
+        async function loadQuotes() {
+            LIVE_Q = {};
+            const syms = load().map(w => w.symbol);
+            if (!live || !syms.length) return;
+            try { (await getJSON('/market/quote?symbols=' + encodeURIComponent(syms.join(',')))).quotes.forEach(q => LIVE_Q[q.symbol] = q.price); } catch (e) { }
+        }
+
+        // ---- Watchlist (symbols saved in this browser, prices live when available) ----
+        const KEY = 'bs_watchlist';
+        const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch (e) { return [] } };
+        const store = d => localStorage.setItem(KEY, JSON.stringify(d));
+        let editSym = null;
+
+        function renderWl() {
+            const d = load();
+            $('wlEmpty').style.display = d.length ? 'none' : 'block';
+            $('wl').innerHTML = d.map(w => {
+                const isLive = LIVE_Q[w.symbol] != null, price = isLive ? LIVE_Q[w.symbol] : w.price;
+                const to = w.target && price ? ((w.target - price) / price * 100) : null;
+                return `<tr><td class="sym">${esc(w.symbol)}</td><td>${num(price)} ${isLive ? '<span class="pos" title="Live price">●</span>' : ''}</td><td>${w.target ? num(w.target) : '—'}</td>
+    <td class="${to === null ? '' : cls(to)}">${to === null ? '—' : pct(to)}</td>
+    <td><button class="lnk" onclick="openModal('${esc(w.symbol)}')">Edit</button><button class="lnk d" onclick="delStock('${esc(w.symbol)}')">Remove</button></td></tr>`;
+            }).join('');
+        }
+        function openModal(sym) {
+            editSym = sym || null;
+            const w = sym ? load().find(x => x.symbol === sym) : { symbol: '', price: '', target: '' };
+            $('mTitle').textContent = sym ? 'Edit ' + sym : 'Add to Watchlist';
+            $('fSym').value = w.symbol; $('fSym').disabled = !!sym; $('fPrice').value = w.price; $('fTarget').value = w.target || '';
+            $('modal').classList.add('on');
+        }
+        function closeModal() { $('modal').classList.remove('on') }
+        async function saveStock() {
+            const symbol = $('fSym').value.trim().toUpperCase();
+            let price = $('fPrice').value === '' ? 0 : +$('fPrice').value;
+            const target = $('fTarget').value === '' ? 0 : +$('fTarget').value;
+            if (!/^[A-Z0-9&-]{1,20}$/.test(symbol) || price < 0 || target < 0) { alert('Enter a valid NSE symbol, for example RELIANCE.'); return }
+            let d = load();
+            if (!editSym && d.some(x => x.symbol === symbol)) { alert(symbol + ' is already in your watchlist.'); return }
+            if (!(price > 0)) {                         // no price typed: ask the server for the live price
+                try { const q = (await getJSON('/market/quote?symbols=' + encodeURIComponent(symbol))).quotes[0]; if (q) price = q.price; } catch (e) { }
+                if (!(price > 0)) { alert('Could not get a live price for ' + symbol + '. Check the symbol, or type the current price yourself.'); return }
+            }
+            if (editSym) d = d.map(x => x.symbol === editSym ? { symbol, price, target } : x);
+            else d.push({ symbol, price, target });
+            store(d); closeModal(); await loadQuotes(); renderWl();
+        }
+        function delStock(s) { if (confirm('Remove ' + s + '?')) { store(load().filter(x => x.symbol !== s)); delete LIVE_Q[s]; renderWl() } }
+
+        renderTop(); renderMovers(); renderWl();
+        loadMarket();
+        setInterval(loadMarket, 60000);
+    </script>
+</body>
+
+</html>

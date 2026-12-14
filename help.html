@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock | Help &amp; Tools</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202b45
+        }
+
+        .top-header {
+            background: #38317f;
+            color: #fff;
+            min-height: 125px;
+            padding: 25px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-radius: 0 0 14px 14px
+        }
+
+        .menu-btn {
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            border-radius: 11px;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, .22)
+        }
+
+        .header-title,
+        .header-title h1,
+        .header-title p {
+            text-align: left
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 30px
+        }
+
+        .header-title p {
+            margin: 8px 0 0;
+            color: #e0e1ff;
+            font-size: 15px
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            z-index: 99;
+            display: none
+        }
+
+        .menu-overlay.show {
+            display: block
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: #fff;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            transition: left .3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, .08)
+        }
+
+        .sidebar.open {
+            left: 0
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px
+        }
+
+        .sidebar-header h2 {
+            color: #38317f;
+            margin: 0;
+            font-size: 24px
+        }
+
+        .close-menu {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #555;
+            width: auto !important;
+            padding: 0 !important
+        }
+
+        .menu-label {
+            color: #8991a3;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 12px;
+            letter-spacing: 1px
+        }
+
+        .sidebar a,
+        .sidebar button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #47516a;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active,
+        .sidebar button:hover {
+            background: #eeedff;
+            color: #5140d9
+        }
+
+        .menu-spacer {
+            flex: 1
+        }
+
+        .sidebar .logout-link {
+            color: #d93434
+        }
+
+        .sidebar .help-link {
+            background: #f1efff;
+            color: #5140d9
+        }
+
+        .main {
+            padding: 30px 32px
+        }
+
+        .search {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d7ddeb;
+            border-radius: 10px;
+            background: #fff;
+            font-size: 15px;
+            outline-color: #5140d9;
+            margin-bottom: 26px
+        }
+
+        .section {
+            margin-bottom: 30px
+        }
+
+        .section>h2 {
+            margin: 0 0 14px;
+            font-size: 21px
+        }
+
+        .guides {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px
+        }
+
+        .guide {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            border-top: 4px solid #5140e8;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .05);
+            transition: transform .15s
+        }
+
+        .guide:hover {
+            transform: translateY(-3px)
+        }
+
+        .guide b {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #38317f
+        }
+
+        .guide span {
+            color: #788198;
+            font-size: 14px;
+            line-height: 1.5
+        }
+
+        .acc {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .05);
+            overflow: hidden
+        }
+
+        .item {
+            border-bottom: 1px solid #edf0f5
+        }
+
+        .item:last-child {
+            border-bottom: 0
+        }
+
+        .item button {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 20px;
+            background: none;
+            border: 0;
+            font-size: 15px;
+            font-weight: bold;
+            color: #202b45;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif
+        }
+
+        .item button:hover {
+            background: #faf9ff
+        }
+
+        .item button i {
+            font-style: normal;
+            color: #5140d9;
+            font-size: 20px;
+            transition: transform .2s
+        }
+
+        .item.on button i {
+            transform: rotate(45deg)
+        }
+
+        .ans {
+            display: none;
+            padding: 0 20px 18px;
+            color: #47516a;
+            line-height: 1.7;
+            font-size: 14px
+        }
+
+        .item.on .ans {
+            display: block
+        }
+
+        .ans code {
+            background: #f1efff;
+            color: #5140d9;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 13px
+        }
+
+        .gloss {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px
+        }
+
+        .term {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .05)
+        }
+
+        .term b {
+            color: #5140d9;
+            font-size: 15px
+        }
+
+        .term p {
+            margin: 6px 0 0;
+            color: #47516a;
+            font-size: 14px;
+            line-height: 1.55
+        }
+
+        .none {
+            display: none;
+            text-align: center;
+            color: #788198;
+            padding: 40px
+        }
+
+        .note {
+            color: #788198;
+            font-size: 12px;
+            margin-top: 8px
+        }
+
+        @media(max-width:600px) {
+            .top-header {
+                padding: 20px 16px;
+                gap: 14px
+            }
+
+            .header-title h1 {
+                font-size: 23px
+            }
+
+            .header-title p {
+                font-size: 13px
+            }
+
+            .menu-btn {
+                width: 45px;
+                height: 45px
+            }
+
+            .main {
+                padding: 22px 16px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Bluestock</h2><button class="close-menu" id="closeMenu"
+                aria-label="Close navigation menu">&times;</button>
+        </div>
+        <p class="menu-label">NAVIGATE</p>
+        <a href="dashboard.html"><span>▦</span> Dashboard</a>
+        <a href="trade-journal.html"><span>▤</span> Trade Journal</a>
+        <a href="fii-dii.html"><span>↗</span> FII/DII Tracker</a>
+        <a href="ipo.html"><span>▣</span> IPO Listings</a>
+        <a href="market-radar.html"><span>▥</span> Market Radar</a>
+        <a href="news.html"><span>▧</span> Market News</a>
+        <a href="tools.html"><span>▦</span> Tools</a>
+        <div class="menu-spacer"></div>
+        <a href="profile.html"><span>♙</span> Profile</a>
+        <button class="logout-link" id="logoutBtn"><span>⇥</span> Logout</button>
+        <a href="help.html" class="help-link"><span>ⓘ</span> Help &amp; Tools</a>
+    </aside>
+
+    <header class="top-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">☰</button>
+        <div class="header-title">
+            <h1>Help &amp; Tools</h1>
+            <p>Guides, answers and a glossary for Bluestock</p>
+        </div>
+    </header>
+
+    <main class="main">
+        <input class="search" id="q" type="search" placeholder="Search help topics, questions or terms…"
+            oninput="filter()">
+
+        <section class="section" id="sGuides">
+            <h2>Quick Start</h2>
+            <div class="guides">
+                <a class="guide" href="ipo.html"><b>IPO Listings</b><span>Add, edit and delete IPO records. Search by
+                        company and filter by status.</span></a>
+                <a class="guide" href="trade-journal.html"><b>Trade Journal</b><span>Log trades and see your win rate,
+                        net P&amp;L and best trade.</span></a>
+                <a class="guide" href="fii-dii.html"><b>FII/DII Tracker</b><span>View daily foreign and domestic
+                        institutional buying and selling.</span></a>
+                <a class="guide" href="market-radar.html"><b>Market Radar</b><span>Check indices, sectors, top movers
+                        and your watchlist.</span></a>
+                <a class="guide" href="news.html"><b>Market News</b><span>Read headlines by category and save stories
+                        for later.</span></a>
+                <a class="guide" href="tools.html"><b>Tools</b><span>IPO, profit &amp; loss, SIP and position-size
+                        calculators.</span></a>
+            </div>
+        </section>
+
+        <section class="section" id="sFaq">
+            <h2>Frequently Asked Questions</h2>
+            <div class="acc" id="faq"></div>
+        </section>
+
+        <section class="section" id="sTrouble">
+            <h2>Troubleshooting</h2>
+            <div class="acc" id="trouble"></div>
+        </section>
+
+        <section class="section" id="sGloss">
+            <h2>Glossary</h2>
+            <div class="gloss" id="gloss"></div>
+        </section>
+
+        <div class="none" id="none">Nothing matched your search. Try a different word.</div>
+        <p class="note">Some pages (FII/DII, Market Radar, Market News) show sample data for demonstration. Educational
+            information only, not financial advice.</p>
+    </main>
+
+    <script>
+        const sidebar = document.getElementById('sidebar'), overlay = document.getElementById('menuOverlay');
+        const openSb = () => { sidebar.classList.add('open'); overlay.classList.add('show') };
+        const closeSb = () => { sidebar.classList.remove('open'); overlay.classList.remove('show') };
+        document.getElementById('menuBtn').onclick = openSb; document.getElementById('closeMenu').onclick = closeSb; overlay.onclick = closeSb;
+        document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem('token'); location.href = 'index.html' };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSb() });
+
+        const FAQ = [
+            ['How do I add an IPO?', 'Open <b>IPO Listings</b>, click <b>+ Add IPO</b>, fill in the company, symbol, price band, issue size, dates, GMP, subscription and status, then save. You can edit or delete any row later.'],
+            ['What do the IPO statuses mean?', '<b>Upcoming</b>: not open yet. <b>Open</b>: accepting applications. <b>Closed</b>: bidding ended, awaiting listing. <b>Listed</b>: shares trade on the exchange.'],
+            ['How is profit or loss calculated in the Trade Journal?', 'For a Buy trade it is (exit price − entry price) × quantity. For a Sell trade it is (entry price − exit price) × quantity. A trade with no exit price is shown as Open and is left out of win rate and P&amp;L.'],
+            ['Is my Trade Journal data saved?', 'Yes. Trades are saved to your account in the database, so they are still there after you log out and back in.'],
+            ['Is the data on FII/DII, Market Radar and Market News live?', 'No. These pages show sample data for demonstration. The FII/DII entries and your watchlist are saved in this browser only.'],
+            ['How many IPO lots can I apply for as a retail investor?', 'The retail limit is ₹2,00,000 per application. The IPO calculator in <b>Tools</b> shows how many lots fit within it.'],
+            ['How do I log out?', 'Open the ☰ menu and click <b>Logout</b>, or use <b>Sign Out</b> on the Profile page.']
+        ];
+        const TROUBLE = [
+            ['The Trade Journal shows a popup error', 'Make sure the backend is running. In the terminal go to the <code>backend</code> folder and run <code>node server.js</code>. You should see “MongoDB Connected Successfully”.'],
+            ['MongoDB cannot connect', 'Add your current IP address in MongoDB Atlas under <b>Network Access</b>, wait a minute, then restart the server.'],
+            ['I keep being sent back to the login page', 'Your login has expired or is missing. Log in again at <code>index.html</code>.'],
+            ['A page looks old after I changed the file', 'Refresh with <code>Ctrl + Shift + R</code> to clear the cached version.'],
+            ['I see “Cannot GET /page.html”', 'The file name or location is wrong. The page must be in the main project folder next to <code>index.html</code>.']
+        ];
+        const GLOSS = [
+            ['IPO', 'Initial Public Offering. A company offers its shares to the public for the first time.'],
+            ['Price band', 'The range within which investors can bid for shares in an IPO, such as ₹100 to ₹110.'],
+            ['Lot size', 'The minimum number of shares you must apply for in one IPO bid.'],
+            ['GMP', 'Grey Market Premium. An unofficial indicator of expected listing price above the issue price.'],
+            ['Subscription', 'How many times the shares on offer were bid for. 10× means ten times as many bids as shares.'],
+            ['Allotment', 'The process of deciding which applicants receive shares when an IPO is oversubscribed.'],
+            ['Listing gain', 'The difference between the issue price and the price when shares start trading.'],
+            ['FII', 'Foreign Institutional Investors. Overseas funds that invest in Indian markets.'],
+            ['DII', 'Domestic Institutional Investors. Indian mutual funds, insurers and banks that invest in markets.'],
+            ['Net buy / sell', 'Total buying minus total selling for a day. Positive is net buying, negative is net selling.'],
+            ['Stop-loss', 'A preset price at which you exit a trade to limit your loss.'],
+            ['SIP', 'Systematic Investment Plan. Investing a fixed amount at regular intervals.']
+        ];
+        const $ = id => document.getElementById(id);
+        const mk = (arr, el) => { $(el).innerHTML = arr.map(([q, a]) => `<div class="item"><button onclick="this.parentNode.classList.toggle('on')">${q}<i>+</i></button><div class="ans">${a}</div></div>`).join('') };
+        mk(FAQ, 'faq'); mk(TROUBLE, 'trouble');
+        $('gloss').innerHTML = GLOSS.map(([t, d]) => `<div class="term"><b>${t}</b><p>${d}</p></div>`).join('');
+
+        function filter() {
+            const q = $('q').value.toLowerCase().trim(); let shown = 0;
+            const test = el => { const m = !q || el.textContent.toLowerCase().includes(q); el.style.display = m ? '' : 'none'; return m };
+            ['#faq .item', '#trouble .item', '#gloss .term', '#sGuides .guide'].forEach(sel => document.querySelectorAll(sel).forEach(el => { if (test(el)) shown++ }));
+            ['sGuides', 'sFaq', 'sTrouble', 'sGloss'].forEach(id => {
+                const s = $(id), any = [...s.querySelectorAll('.item,.term,.guide')].some(e => e.style.display !== 'none');
+                s.style.display = any ? '' : 'none';
+            });
+            $('none').style.display = shown ? 'none' : 'block';
+        }
+    </script>
+</body>
+
+</html>

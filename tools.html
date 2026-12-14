@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock | Tools</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202b45
+        }
+
+        .top-header {
+            background: #38317f;
+            color: #fff;
+            min-height: 125px;
+            padding: 25px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-radius: 0 0 14px 14px
+        }
+
+        .menu-btn {
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            border-radius: 11px;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, .22)
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 30px
+        }
+
+        .header-title p {
+            margin: 8px 0 0;
+            color: #e0e1ff;
+            font-size: 15px
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            z-index: 99;
+            display: none
+        }
+
+        .menu-overlay.show {
+            display: block
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: #fff;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            transition: left .3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, .08)
+        }
+
+        .sidebar.open {
+            left: 0
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px
+        }
+
+        .sidebar-header h2 {
+            color: #38317f;
+            margin: 0;
+            font-size: 24px
+        }
+
+        .close-menu {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #555;
+            width: auto !important;
+            padding: 0 !important
+        }
+
+        .menu-label {
+            color: #8991a3;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 12px;
+            letter-spacing: 1px
+        }
+
+        .sidebar a,
+        .sidebar button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #47516a;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active,
+        .sidebar button:hover {
+            background: #eeedff;
+            color: #5140d9
+        }
+
+        .menu-spacer {
+            flex: 1
+        }
+
+        .sidebar .logout-link {
+            color: #d93434
+        }
+
+        .sidebar .help-link {
+            background: #f1efff;
+            color: #5140d9
+        }
+
+        .main {
+            padding: 30px 32px
+        }
+
+        .heading h2 {
+            margin: 0;
+            font-size: 27px
+        }
+
+        .heading p {
+            color: #788198;
+            margin: 8px 0 22px
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px
+        }
+
+        .tabs button {
+            border: 1px solid #d7ddeb;
+            background: #fff;
+            color: #47516a;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        .tabs button.on {
+            background: #5140d9;
+            border-color: #5140d9;
+            color: #fff
+        }
+
+        .tool {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px
+        }
+
+        .tool.on {
+            display: grid
+        }
+
+        .panel {
+            background: #fff;
+            padding: 24px;
+            border-radius: 15px;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .05)
+        }
+
+        .panel h2 {
+            margin: 0 0 6px;
+            font-size: 20px
+        }
+
+        .panel .sub {
+            color: #788198;
+            font-size: 13px;
+            margin: 0 0 18px
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px
+        }
+
+        .fields label {
+            font-size: 13px;
+            color: #47516a
+        }
+
+        .fields input {
+            width: 100%;
+            margin-top: 6px;
+            padding: 11px;
+            border: 1px solid #d7ddeb;
+            border-radius: 8px;
+            font-size: 15px;
+            outline-color: #5140d9
+        }
+
+        .res {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            background: #f7f8fc;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #47516a
+        }
+
+        .row b {
+            font-size: 16px;
+            color: #202b45;
+            text-align: right
+        }
+
+        .row.big {
+            background: #eeedff
+        }
+
+        .row.big b {
+            font-size: 22px
+        }
+
+        .pos {
+            color: #059669 !important
+        }
+
+        .neg {
+            color: #dc2626 !important
+        }
+
+        .warn {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #92400e;
+            background: #fef3c7;
+            border-radius: 9px;
+            padding: 10px 12px;
+            display: none
+        }
+
+        .note {
+            color: #788198;
+            font-size: 12px;
+            margin-top: 20px
+        }
+
+        @media(max-width:900px) {
+            .tool.on {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:600px) {
+            .top-header {
+                padding: 20px 16px;
+                gap: 14px
+            }
+
+            .header-title h1 {
+                font-size: 23px
+            }
+
+            .header-title p {
+                font-size: 13px
+            }
+
+            .menu-btn {
+                width: 45px;
+                height: 45px
+            }
+
+            .main {
+                padding: 22px 16px
+            }
+
+            .fields {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Bluestock</h2><button class="close-menu" id="closeMenu">&times;</button>
+        </div>
+        <p class="menu-label">NAVIGATE</p>
+        <a href="dashboard.html"><span>▦</span> Dashboard</a>
+        <a href="trade-journal.html"><span>▤</span> Trade Journal</a>
+        <a href="fii-dii.html"><span>↗</span> FII/DII Tracker</a>
+        <a href="ipo.html"><span>▣</span> IPO Listings</a>
+        <a href="market-radar.html"><span>▥</span> Market Radar</a>
+        <a href="news.html"><span>▧</span> Market News</a>
+        <a href="tools.html" class="active"><span>▦</span> Tools</a>
+        <div class="menu-spacer"></div>
+        <a href="profile.html"><span>♙</span> Profile</a>
+        <button class="logout-link" id="logoutBtn"><span>⇥</span> Logout</button>
+        <a href="help.html" class="help-link"><span>ⓘ</span> Help &amp; Tools</a>
+    </aside>
+
+    <header class="top-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">☰</button>
+        <div class="header-title">
+            <h1>Tools</h1>
+            <p>Calculators for IPOs, trades, SIPs and risk</p>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="heading">
+            <h2>Investor Calculators</h2>
+            <p>Results update as you type.</p>
+        </div>
+
+        <div class="tabs" id="tabs">
+            <button class="on" data-t="ipo">IPO Calculator</button>
+            <button data-t="pl">Profit &amp; Loss</button>
+            <button data-t="sip">SIP Calculator</button>
+            <button data-t="risk">Position Size</button>
+        </div>
+
+        <!-- IPO -->
+        <section class="tool on" id="t-ipo">
+            <div class="panel">
+                <h2>IPO Application &amp; Listing Gain</h2>
+                <p class="sub">Work out the amount to apply and the possible gain.</p>
+                <div class="fields">
+                    <label>Upper price band (₹)<input type="number" id="ipoPrice" value="100" min="0"
+                            step="any"></label>
+                    <label>Lot size (shares)<input type="number" id="ipoLot" value="150" min="1"></label>
+                    <label>Number of lots<input type="number" id="ipoLots" value="1" min="1"></label>
+                    <label>GMP (₹ per share)<input type="number" id="ipoGmp" value="20" step="any"></label>
+                </div>
+                <div class="warn" id="ipoWarn">Retail applications are limited to ₹2,00,000. Reduce the number of lots.
+                </div>
+            </div>
+            <div class="panel">
+                <h2>Result</h2>
+                <p class="sub">Estimates based on the GMP you enter.</p>
+                <div class="res" id="ipoRes"></div>
+            </div>
+        </section>
+
+        <!-- P&L -->
+        <section class="tool" id="t-pl">
+            <div class="panel">
+                <h2>Trade Profit &amp; Loss</h2>
+                <p class="sub">Net result after brokerage and charges.</p>
+                <div class="fields">
+                    <label>Buy price (₹)<input type="number" id="plBuy" value="500" min="0" step="any"></label>
+                    <label>Sell price (₹)<input type="number" id="plSell" value="530" min="0" step="any"></label>
+                    <label>Quantity<input type="number" id="plQty" value="100" min="1"></label>
+                    <label>Brokerage per order (₹)<input type="number" id="plBrk" value="20" min="0" step="any"></label>
+                    <label>Other charges (% of turnover)<input type="number" id="plChg" value="0.1" min="0"
+                            step="any"></label>
+                </div>
+            </div>
+            <div class="panel">
+                <h2>Result</h2>
+                <p class="sub">Charges applied on both buy and sell.</p>
+                <div class="res" id="plRes"></div>
+            </div>
+        </section>
+
+        <!-- SIP -->
+        <section class="tool" id="t-sip">
+            <div class="panel">
+                <h2>SIP Calculator</h2>
+                <p class="sub">See how monthly investing can grow.</p>
+                <div class="fields">
+                    <label>Monthly investment (₹)<input type="number" id="sipAmt" value="5000" min="0"></label>
+                    <label>Expected return (% per year)<input type="number" id="sipRate" value="12" min="0"
+                            step="any"></label>
+                    <label>Time period (years)<input type="number" id="sipYrs" value="10" min="1"></label>
+                </div>
+            </div>
+            <div class="panel">
+                <h2>Result</h2>
+                <p class="sub">Returns are not guaranteed.</p>
+                <div class="res" id="sipRes"></div>
+            </div>
+        </section>
+
+        <!-- RISK -->
+        <section class="tool" id="t-risk">
+            <div class="panel">
+                <h2>Position Size</h2>
+                <p class="sub">How many shares to buy for a fixed risk.</p>
+                <div class="fields">
+                    <label>Trading capital (₹)<input type="number" id="rkCap" value="200000" min="0"></label>
+                    <label>Risk per trade (%)<input type="number" id="rkPct" value="1" min="0" step="any"></label>
+                    <label>Entry price (₹)<input type="number" id="rkEntry" value="500" min="0" step="any"></label>
+                    <label>Stop-loss price (₹)<input type="number" id="rkStop" value="485" min="0" step="any"></label>
+                </div>
+            </div>
+            <div class="panel">
+                <h2>Result</h2>
+                <p class="sub">Based on the loss if your stop-loss is hit.</p>
+                <div class="res" id="rkRes"></div>
+            </div>
+        </section>
+
+        <p class="note">These calculators give estimates for learning and planning. They are not financial advice, and
+            actual charges and returns can differ.</p>
+    </main>
+
+    <script>
+        const sb = document.getElementById('sidebar'), ov = document.getElementById('menuOverlay');
+        const openSb = () => { sb.classList.add('open'); ov.classList.add('show') };
+        const closeSb = () => { sb.classList.remove('open'); ov.classList.remove('show') };
+        menuBtn.onclick = openSb; closeMenu.onclick = closeSb; ov.onclick = closeSb;
+        logoutBtn.onclick = () => { localStorage.removeItem('token'); location.href = 'index.html' };
+
+        const $ = id => document.getElementById(id);
+        const v = id => parseFloat($(id).value) || 0;
+        const inr = n => (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const pc = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+        const cls = n => n >= 0 ? 'pos' : 'neg';
+        const row = (l, val, c = '', big = false) => `<div class="row${big ? ' big' : ''}"><span>${l}</span><b class="${c}">${val}</b></div>`;
+
+        function ipo() {
+            const p = v('ipoPrice'), lot = v('ipoLot'), lots = v('ipoLots'), g = v('ipoGmp');
+            const shares = lot * lots, amt = p * shares, list = p + g, gainPS = g, total = g * shares, gp = p ? g / p * 100 : 0;
+            const maxLots = p * lot > 0 ? Math.floor(200000 / (p * lot)) : 0;
+            $('ipoWarn').style.display = amt > 200000 ? 'block' : 'none';
+            $('ipoRes').innerHTML = row('Total shares', shares.toLocaleString('en-IN')) + row('Amount to apply', inr(amt), '', true)
+                + row('Expected listing price', inr(list)) + row('Gain per share', inr(gainPS), cls(gainPS))
+                + row('Total estimated gain', inr(total) + ' (' + pc(gp) + ')', cls(total), true) + row('Max lots in retail limit (₹2 lakh)', maxLots);
+        }
+        function pl() {
+            const b = v('plBuy'), s = v('plSell'), q = v('plQty'), brk = v('plBrk'), ch = v('plChg') / 100;
+            const buyVal = b * q, sellVal = s * q, gross = sellVal - buyVal;
+            const charges = brk * 2 + (buyVal + sellVal) * ch, net = gross - charges;
+            const be = q ? b + charges / q : 0, ret = buyVal ? net / buyVal * 100 : 0;
+            $('plRes').innerHTML = row('Invested amount', inr(buyVal)) + row('Gross profit / loss', inr(gross), cls(gross))
+                + row('Total charges', inr(charges)) + row('Net profit / loss', inr(net) + ' (' + pc(ret) + ')', cls(net), true) + row('Break-even sell price', inr(be));
+        }
+        function sip() {
+            const P = v('sipAmt'), r = v('sipRate') / 12 / 100, n = v('sipYrs') * 12;
+            const fv = r ? P * ((Math.pow(1 + r, n) - 1) / r) * (1 + r) : P * n, inv = P * n, gain = fv - inv;
+            $('sipRes').innerHTML = row('Total invested', inr(inv)) + row('Estimated returns', inr(gain), cls(gain)) + row('Future value', inr(fv), '', true)
+                + row('Wealth multiple', inv ? (fv / inv).toFixed(2) + 'x' : '—');
+        }
+        function risk() {
+            const cap = v('rkCap'), rp = v('rkPct') / 100, e = v('rkEntry'), st = v('rkStop');
+            const riskAmt = cap * rp, perShare = Math.abs(e - st), qty = perShare ? Math.floor(riskAmt / perShare) : 0, pos = qty * e;
+            $('rkRes').innerHTML = row('Amount at risk', inr(riskAmt)) + row('Loss per share', inr(perShare))
+                + row('Shares to buy', qty.toLocaleString('en-IN'), '', true) + row('Position value', inr(pos))
+                + row('% of capital used', cap ? (pos / cap * 100).toFixed(1) + '%' : '—') + (pos > cap && cap ? row('Note', 'Position exceeds your capital', 'neg') : '');
+        }
+        const calc = { ipo, pl, sip, risk };
+        document.querySelectorAll('.tool input').forEach(i => i.addEventListener('input', () => calc[i.closest('.tool').id.slice(2)]()));
+        document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+            document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+            document.querySelectorAll('.tool').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t));
+        });
+        Object.values(calc).forEach(f => f());
+    </script>
+</body>
+
+</html>

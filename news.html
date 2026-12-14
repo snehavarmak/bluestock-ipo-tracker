@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock | Market News</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #202b45
+        }
+
+        .top-header {
+            background: #38317f;
+            color: #fff;
+            min-height: 125px;
+            padding: 25px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-radius: 0 0 14px 14px
+        }
+
+        .menu-btn {
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            border-radius: 11px;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, .22)
+        }
+
+        .header-title,
+        .header-title h1,
+        .header-title p {
+            text-align: left
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 30px
+        }
+
+        .header-title p {
+            margin: 8px 0 0;
+            color: #e0e1ff;
+            font-size: 15px
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            z-index: 99;
+            display: none
+        }
+
+        .menu-overlay.show {
+            display: block
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: #fff;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            transition: left .3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, .08)
+        }
+
+        .sidebar.open {
+            left: 0
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px
+        }
+
+        .sidebar-header h2 {
+            color: #38317f;
+            margin: 0;
+            font-size: 24px
+        }
+
+        .close-menu {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #555;
+            width: auto !important;
+            padding: 0 !important
+        }
+
+        .menu-label {
+            color: #8991a3;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 12px;
+            letter-spacing: 1px
+        }
+
+        .sidebar a,
+        .sidebar button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #47516a;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active,
+        .sidebar button:hover {
+            background: #eeedff;
+            color: #5140d9
+        }
+
+        .menu-spacer {
+            flex: 1
+        }
+
+        .sidebar .logout-link {
+            color: #d93434
+        }
+
+        .sidebar .help-link {
+            background: #f1efff;
+            color: #5140d9
+        }
+
+        .main {
+            padding: 30px 32px
+        }
+
+        .heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px
+        }
+
+        .heading h2 {
+            margin: 0;
+            font-size: 27px
+        }
+
+        .heading p {
+            color: #788198;
+            margin: 8px 0 0;
+            font-size: 14px
+        }
+
+        .btn {
+            background: #5140d9;
+            color: #fff;
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 18px;
+            font-size: 14px;
+            cursor: pointer;
+            width: auto
+        }
+
+        .btn:hover {
+            background: #4234b8
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px
+        }
+
+        .toolbar input {
+            flex: 1 1 220px;
+            width: auto;
+            margin: 0;
+            padding: 12px 14px;
+            border: 1px solid #d7ddeb;
+            border-radius: 9px;
+            background: #fff;
+            font-size: 14px;
+            outline-color: #5140d9
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .chips button {
+            border: 1px solid #d7ddeb;
+            background: #fff;
+            color: #47516a;
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            width: auto
+        }
+
+        .chips button.on {
+            background: #5140d9;
+            border-color: #5140d9;
+            color: #fff
+        }
+
+        .feed {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .05);
+            border-top: 4px solid #5140e8;
+            display: flex;
+            flex-direction: column
+        }
+
+        .card.c-IPO {
+            border-top-color: #5140e8
+        }
+
+        .card.c-Markets {
+            border-top-color: #0ea5a4
+        }
+
+        .card.c-Economy {
+            border-top-color: #f59e0b
+        }
+
+        .card.c-Stocks {
+            border-top-color: #ec4899
+        }
+
+        .tag {
+            align-self: flex-start;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #eeedff;
+            color: #5140d9
+        }
+
+        .card h3 {
+            margin: 12px 0 8px;
+            font-size: 16px;
+            line-height: 1.4;
+            flex: 1
+        }
+
+        .card h3 a {
+            color: #202b45;
+            text-decoration: none
+        }
+
+        .card h3 a:hover {
+            color: #5140d9;
+            text-decoration: underline
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            font-size: 12px;
+            color: #8991a3
+        }
+
+        .meta span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .save {
+            background: none;
+            border: 0;
+            font-size: 20px;
+            cursor: pointer;
+            color: #b4bacb;
+            padding: 0;
+            width: auto;
+            flex-shrink: 0
+        }
+
+        .save.on {
+            color: #f59e0b
+        }
+
+        .state {
+            text-align: center;
+            color: #788198;
+            padding: 50px 20px;
+            display: none;
+            background: #fff;
+            border-radius: 14px
+        }
+
+        .state b {
+            display: block;
+            color: #202b45;
+            font-size: 17px;
+            margin-bottom: 8px
+        }
+
+        .skel {
+            height: 150px;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #eceef6 25%, #f6f7fb 50%, #eceef6 75%);
+            background-size: 200% 100%;
+            animation: sh 1.2s infinite
+        }
+
+        @keyframes sh {
+            to {
+                background-position: -200% 0
+            }
+        }
+
+        .note {
+            color: #788198;
+            font-size: 12px;
+            margin-top: 20px
+        }
+
+        @media(max-width:600px) {
+            .top-header {
+                padding: 20px 16px;
+                gap: 14px
+            }
+
+            .header-title h1 {
+                font-size: 23px
+            }
+
+            .header-title p {
+                font-size: 13px
+            }
+
+            .menu-btn {
+                width: 45px;
+                height: 45px
+            }
+
+            .main {
+                padding: 22px 16px
+            }
+
+            .feed {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Bluestock</h2><button class="close-menu" id="closeMenu"
+                aria-label="Close navigation menu">&times;</button>
+        </div>
+        <p class="menu-label">NAVIGATE</p>
+        <a href="dashboard.html"><span>▦</span> Dashboard</a>
+        <a href="trade-journal.html"><span>▤</span> Trade Journal</a>
+        <a href="fii-dii.html"><span>↗</span> FII/DII Tracker</a>
+        <a href="ipo.html"><span>▣</span> IPO Listings</a>
+        <a href="market-radar.html"><span>▥</span> Market Radar</a>
+        <a href="news.html" class="active"><span>▧</span> Market News</a>
+        <a href="tools.html"><span>▦</span> Tools</a>
+        <div class="menu-spacer"></div>
+        <a href="profile.html"><span>♙</span> Profile</a>
+        <button class="logout-link" id="logoutBtn"><span>⇥</span> Logout</button>
+        <a href="help.html" class="help-link"><span>ⓘ</span> Help &amp; Tools</a>
+    </aside>
+
+    <header class="top-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">☰</button>
+        <div class="header-title">
+            <h1>Market News</h1>
+            <p>Live headlines on IPOs, markets, the economy and stocks</p>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="heading">
+            <div>
+                <h2>Latest Headlines</h2>
+                <p id="updated">Loading…</p>
+            </div>
+            <button class="btn" onclick="loadNews()">↻ Refresh</button>
+        </div>
+
+        <div class="toolbar">
+            <input id="q" type="search" placeholder="Search headlines…" oninput="render()">
+            <div class="chips" id="chips"></div>
+        </div>
+
+        <section class="feed" id="feed"></section>
+        <div class="state" id="state"></div>
+
+        <p class="note">Headlines are gathered from news publishers through Google News. Click a headline to read the
+            full story on the publisher's website. This is not financial advice.</p>
+    </main>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        const sidebar = document.getElementById('sidebar'), overlay = document.getElementById('menuOverlay');
+        const openSb = () => { sidebar.classList.add('open'); overlay.classList.add('show') };
+        const closeSb = () => { sidebar.classList.remove('open'); overlay.classList.remove('show') };
+        document.getElementById('menuBtn').onclick = openSb; document.getElementById('closeMenu').onclick = closeSb; overlay.onclick = closeSb;
+        document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem('token'); location.href = 'index.html' };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSb() });
+
+        const $ = id => document.getElementById(id);
+        const CATS = ['All', 'IPO', 'Markets', 'Economy', 'Stocks', 'Saved'];
+        let cat = 'All', articles = [];
+
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safeUrl = u => /^https?:\/\//i.test(u) ? u : '#';
+        const KEY = 'bs_saved_news_live';
+        const getSaved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch (e) { return [] } };
+        const setSaved = a => localStorage.setItem(KEY, JSON.stringify(a));
+        function ago(iso) {
+            if (!iso) return '';
+            const m = Math.floor((Date.now() - new Date(iso)) / 60000);
+            if (isNaN(m)) return '';
+            return m < 1 ? 'Just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago';
+        }
+
+        function renderChips() {
+            $('chips').innerHTML = CATS.map(c => `<button class="${c === cat ? 'on' : ''}" onclick="setCat('${c}')">${c === 'Saved' ? '★ Saved' : c}</button>`).join('');
+        }
+        function setCat(c) { cat = c; renderChips(); render() }
+
+        function showState(title, text, retry) {
+            const s = $('state');
+            s.innerHTML = `<b>${title}</b>${text}${retry ? '<br><br><button class="btn" onclick="loadNews()">Try again</button>' : ''}`;
+            s.style.display = 'block'; $('feed').innerHTML = '';
+        }
+
+        function render() {
+            const q = $('q').value.toLowerCase().trim(), saved = getSaved();
+            const pool = cat === 'Saved' ? saved : articles.filter(a => cat === 'All' || a.category === cat);
+            const rows = pool.filter(a => a.title.toLowerCase().includes(q));
+            if (!rows.length) {
+                showState(cat === 'Saved' ? 'No saved stories' : 'No stories found', cat === 'Saved' ? 'Click ☆ on a story to save it.' : 'Try another search or category.', false); return;
+            }
+            $('state').style.display = 'none';
+            const savedLinks = new Set(saved.map(s => s.link));
+            $('feed').innerHTML = rows.map(a => {
+                const on = savedLinks.has(a.link);
+                return `<article class="card c-${esc(a.category)}">
+      <span class="tag">${esc(a.category)}</span>
+      <h3><a href="${esc(safeUrl(a.link))}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a></h3>
+      <div class="meta"><span>${esc(a.source || 'News')} · ${esc(ago(a.published))}</span>
+      <button class="save ${on ? 'on' : ''}" data-link="${esc(a.link)}" aria-label="Save story">${on ? '★' : '☆'}</button></div></article>`;
+            }).join('');
+        }
+
+        $('feed').addEventListener('click', e => {
+            const b = e.target.closest('.save'); if (!b) return;
+            const link = b.dataset.link; let saved = getSaved();
+            if (saved.some(s => s.link === link)) saved = saved.filter(s => s.link !== link);
+            else { const a = articles.find(x => x.link === link); if (a) saved.unshift(a) }
+            setSaved(saved); render();
+        });
+
+        async function loadNews() {
+            $('updated').textContent = 'Loading…';
+            $('state').style.display = 'none';
+            $('feed').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+            try {
+                const res = await fetch(API + '/news');
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Request failed');
+                articles = data.items || [];
+                $('updated').textContent = 'Updated ' + new Date(data.updated).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' · ' + articles.length + ' stories';
+                render();
+            } catch (err) {
+                $('updated').textContent = 'Could not load news';
+                showState('Unable to load live news', 'Make sure your backend is running (<code>node server.js</code>) and the news route is added, then try again.', true);
+            }
+        }
+
+        renderChips(); loadNews();
+    </script>
+</body>
+
+</html>

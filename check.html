@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock | Connection Check</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 780px;
+            margin: 30px auto;
+            padding: 0 16px;
+            color: #202b45;
+            background: #f4f6fb
+        }
+
+        h1 {
+            color: #38317f;
+            margin-bottom: 4px
+        }
+
+        .sub {
+            color: #788198;
+            margin: 0 0 18px
+        }
+
+        .box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 14px 0;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, .06)
+        }
+
+        .box h2 {
+            margin: 0 0 10px;
+            font-size: 17px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        td,
+        th {
+            text-align: left;
+            padding: 7px 8px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 14px;
+            vertical-align: top;
+            word-break: break-word
+        }
+
+        th {
+            color: #788198;
+            font-size: 12px;
+            text-transform: uppercase
+        }
+
+        .ok {
+            color: #059669;
+            font-weight: bold
+        }
+
+        .bad {
+            color: #dc2626;
+            font-weight: bold
+        }
+
+        .warn {
+            color: #b45309;
+            font-weight: bold
+        }
+
+        code {
+            background: #f1efff;
+            color: #5140d9;
+            padding: 2px 6px;
+            border-radius: 5px
+        }
+
+        .verdict {
+            border-left: 6px solid #5140d9;
+            font-size: 16px;
+            line-height: 1.6
+        }
+
+        .verdict.good {
+            border-color: #059669
+        }
+
+        .verdict.problem {
+            border-color: #dc2626
+        }
+
+        button {
+            background: #5140d9;
+            color: #fff;
+            border: 0;
+            border-radius: 9px;
+            padding: 11px 18px;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        a {
+            color: #5140d9
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Connection Check</h1>
+    <p class="sub">Tests your server, your login and the data routes. Take a screenshot of this page if something is
+        wrong.</p>
+    <button onclick="run()">Run check again</button>
+    <div id="out"></div>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        const out = document.getElementById('out');
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        async function req(path, token) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 6000);
+            try {
+                const r = await fetch(API + path, { signal: ctrl.signal, headers: token ? { Authorization: 'Bearer ' + token } : {} });
+                let txt = ''; try { txt = await r.text(); } catch (e) { }
+                clearTimeout(timer);
+                return { status: r.status, body: txt.replace(/\s+/g, ' ').slice(0, 100) };
+            } catch (e) {
+                clearTimeout(timer);
+                return { status: 0, body: e.name === 'AbortError' ? 'no answer after 6 seconds' : 'cannot connect' };
+            }
+        }
+
+        function jwtInfo(v) {
+            const p = String(v).split('.');
+            if (p.length !== 3 || !p[0].startsWith('eyJ')) return null;
+            try {
+                const j = JSON.parse(atob(p[1].replace(/-/g, '+').replace(/_/g, '/')));
+                return { exp: j.exp ? j.exp * 1000 : null };
+            } catch (e) { return { exp: null }; }
+        }
+
+        function ago(ms) {
+            const m = Math.round(Math.abs(ms) / 60000);
+            return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' hours' : Math.round(m / 1440) + ' days';
+        }
+
+        const cell = (s) => s === 0 ? '<span class="bad">' + s + '</span>' : s >= 200 && s < 300 ? '<span class="ok">' + s + '</span>' : '<span class="warn">' + s + '</span>';
+        const box = (title, html, cls) => out.insertAdjacentHTML('beforeend', '<div class="box ' + (cls || '') + '">' + (title ? '<h2>' + title + '</h2>' : '') + html + '</div>');
+
+        async function run() {
+            out.innerHTML = '<div class="box">Checking…</div>';
+            let html = '';
+
+            // 1. Server
+            let ipoPath = '/ipos';
+            let srv = await req(ipoPath);
+            if (srv.status === 404) { const alt = await req('/ipo'); if (alt.status && alt.status !== 404) { ipoPath = '/ipo'; srv = alt; } }
+            const serverUp = srv.status !== 0;
+
+            // 2. Saved login keys
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i), v = localStorage.getItem(k), j = jwtInfo(v);
+                keys.push({ k, len: (v || '').length, jwt: !!j, exp: j ? j.exp : null });
+            }
+            const jwtKeys = keys.filter(x => x.jwt);
+
+            // 3. Test every login key against the data routes
+            const tests = [];
+            for (const x of jwtKeys) {
+                const t = localStorage.getItem(x.k);
+                tests.push({ key: x.k, ipos: await req(ipoPath, t), trades: await req('/trades', t) });
+            }
+
+            out.innerHTML = '';
+            box('1. Is the server running?',
+                serverUp ? '<span class="ok">Yes</span>: the server answered (status ' + srv.status + ') at <code>http://localhost:5000</code>.'
+                    : '<span class="bad">No</span>: ' + esc(srv.body) + '.');
+
+            box('2. Saved login', keys.length === 0 ? '<span class="bad">Nothing is saved. You are not logged in.</span>' :
+                '<table><tr><th>Key name</th><th>Looks like a login token?</th><th>Expiry</th></tr>' +
+                keys.map(x => '<tr><td><code>' + esc(x.k) + '</code></td><td>' + (x.jwt ? '<span class="ok">Yes</span>' : 'No') + '</td><td>' +
+                    (!x.jwt ? '' : x.exp == null ? 'no expiry set' : x.exp < Date.now() ? '<span class="bad">expired ' + ago(Date.now() - x.exp) + ' ago</span>' : '<span class="ok">valid for ' + ago(x.exp - Date.now()) + '</span>') + '</td></tr>').join('') + '</table>');
+
+            if (tests.length) {
+                box('3. Does the server accept your login?',
+                    '<table><tr><th>Key</th><th>IPO records (<code>' + ipoPath + '</code>)</th><th>Trades (<code>/trades</code>)</th></tr>' +
+                    tests.map(t => '<tr><td><code>' + esc(t.key) + '</code></td><td>' + cell(t.ipos.status) + ' ' + esc(t.ipos.body) + '</td><td>' + cell(t.trades.status) + ' ' + esc(t.trades.body) + '</td></tr>').join('') + '</table>');
+            }
+
+            // Verdict
+            let v, good = false;
+            const best = tests.find(t => t.ipos.status === 200);
+            if (!serverUp) {
+                v = '<b>The server is not answering.</b> In the VS Code terminal run <code>cd backend</code> then <code>node server.js</code>. You must see "MongoDB Connected Successfully". If it hangs or errors, add your current IP in MongoDB Atlas under Network Access and restart.';
+            } else if (!jwtKeys.length) {
+                v = '<b>You are not logged in.</b> Go to <a href="index.html">index.html</a>, sign in, then run this check again.';
+            } else if (!best) {
+                const allExpired = jwtKeys.every(x => x.exp && x.exp < Date.now());
+                v = allExpired
+                    ? '<b>Your login has expired.</b> Log out, sign in again at <a href="index.html">index.html</a>, then run this check again. To stay logged in longer, set <code>expiresIn: \'7d\'</code> in <code>backend/routes/auth.js</code>.'
+                    : '<b>The server rejects your login token</b> (status ' + tests[0].ipos.status + '). Log out and sign in again. If it keeps happening, the <code>JWT_SECRET</code> in your <code>.env</code> may have changed.';
+            } else {
+                const probs = [];
+                if (best.key !== 'bs_token') probs.push('Your login is saved under the name <code>' + esc(best.key) + '</code>, not <code>bs_token</code>. Change <code>TOKEN_KEY</code> to <code>\'' + esc(best.key) + '\'</code> at the top of <code>js/dashboard-trades.js</code> and <code>js/trades-api.js</code>.');
+                if (best.trades.status === 404) probs.push('The trades route is missing. Add <code>app.use(\'/api/trades\', require(\'./routes/trades\'));</code> to <code>backend/server.js</code> and restart the server.');
+                else if (best.trades.status !== 200) probs.push('The trades route answered with status ' + best.trades.status + '. Check the server terminal for an error.');
+                if (ipoPath !== '/ipos') probs.push('Your IPO route is <code>/api' + ipoPath + '</code>.');
+                if (probs.length) v = '<b>Server and login work, but:</b><br>• ' + probs.join('<br>• ');
+                else { good = true; v = '<b>Everything works:</b> the server is running, you are logged in, and both IPO records and trades load. If the Dashboard still shows "Loading", the problem is inside <code>js/dashboard.js</code>. Open the Dashboard, press F12, click Console, and send me the red error (or paste that file).'; }
+            }
+            box('What this means', v, 'verdict ' + (good ? 'good' : 'problem'));
+        }
+        run();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trade Journal | Bluestock</title>
+    <style>
+        :root {
+            --ink: #1E1B4B;
+            --accent: #4F46E5;
+            --accent-bg: #EEEBFF;
+            --bg: #F4F5FA;
+            --card: #fff;
+            --line: #E5E7EF;
+            --mut: #6B7280;
+            --txt: #1F2340;
+            --green: #059669;
+            --red: #DC2626;
+            --sw: 250px
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+            background: var(--bg);
+            color: var(--txt)
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        /* hamburger header + slide-in sidebar (same as other pages) */
+        .top-header {
+            background: #38317f;
+            color: #fff;
+            min-height: 125px;
+            padding: 25px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-radius: 0 0 14px 14px
+        }
+
+        .menu-btn {
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            background: rgba(255, 255, 255, .12);
+            color: #fff;
+            border-radius: 11px;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, .22)
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 30px
+        }
+
+        .header-title p {
+            margin: 8px 0 0;
+            color: #e0e1ff;
+            font-size: 15px
+        }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            z-index: 99;
+            display: none
+        }
+
+        .menu-overlay.show {
+            display: block
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: #fff;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            transition: left .3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, .08)
+        }
+
+        .sidebar.open {
+            left: 0
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px
+        }
+
+        .sidebar-header h2 {
+            color: #38317f;
+            margin: 0;
+            font-size: 24px
+        }
+
+        .close-menu {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #555;
+            width: auto !important;
+            padding: 0 !important
+        }
+
+        .menu-label {
+            color: #8991a3;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 12px;
+            letter-spacing: 1px
+        }
+
+        .sidebar a,
+        .sidebar button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #47516a;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active,
+        .sidebar button:hover {
+            background: #eeedff;
+            color: #5140d9
+        }
+
+        .menu-spacer {
+            flex: 1
+        }
+
+        .sidebar .logout-link {
+            color: #d93434
+        }
+
+        .sidebar .help-link {
+            background: #f1efff;
+            color: #5140d9
+        }
+
+        .main {
+            margin: 0
+        }
+
+        .wrap {
+            padding: 30px 32px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px
+        }
+
+        .stat small {
+            color: var(--mut);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .06em
+        }
+
+        .stat b {
+            display: block;
+            font-size: 26px;
+            margin-top: 6px
+        }
+
+        .pos {
+            color: var(--green)
+        }
+
+        .neg {
+            color: var(--red)
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden
+        }
+
+        .bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .bar input,
+        .bar select,
+        .f input,
+        .f select,
+        .f textarea {
+            padding: 9px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 14px;
+            background: #fff;
+            outline: none
+        }
+
+        .bar input:focus,
+        .f input:focus,
+        .f select:focus,
+        .f textarea:focus {
+            border-color: var(--accent)
+        }
+
+        .bar input {
+            flex: 1;
+            min-width: 160px
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 16px;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .btn:hover {
+            background: #4338CA
+        }
+
+        .btn.ghost {
+            background: #fff;
+            color: var(--mut);
+            border: 1px solid var(--line)
+        }
+
+        .tw {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px
+        }
+
+        th {
+            text-align: left;
+            padding: 11px 14px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #6B7280;
+            background: #FAFAFD;
+            white-space: nowrap
+        }
+
+        td {
+            padding: 12px 14px;
+            border-top: 1px solid var(--line);
+            white-space: nowrap
+        }
+
+        tr:hover td {
+            background: #FAFAFF
+        }
+
+        .tag {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .buy {
+            background: #D1FAE5;
+            color: #065F46
+        }
+
+        .sell {
+            background: #FEE2E2;
+            color: #991B1B
+        }
+
+        .tag.open {
+            background: #FEF3C7;
+            color: #92400E
+        }
+
+        .act button {
+            background: none;
+            border: 0;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 8px;
+            color: var(--accent)
+        }
+
+        .act .del {
+            color: var(--red)
+        }
+
+        .empty {
+            text-align: center;
+            padding: 44px;
+            color: var(--mut);
+            display: none
+        }
+
+        /* modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 12, 50, .5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .modal.on {
+            display: flex
+        }
+
+        .box {
+            background: #fff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 540px;
+            max-height: 92vh;
+            overflow: auto;
+            padding: 24px
+        }
+
+        .box h2 {
+            font-size: 18px;
+            margin-bottom: 16px
+        }
+
+        .f {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .f label {
+            font-size: 12px;
+            color: var(--mut);
+            display: block;
+            margin-bottom: 4px
+        }
+
+        .f input,
+        .f select,
+        .f textarea {
+            width: 100%
+        }
+
+        .f .full {
+            grid-column: 1/-1
+        }
+
+        .foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px
+        }
+
+        @media(max-width:860px) {
+            .stats {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:600px) {
+            .top-header {
+                padding: 20px 16px;
+                gap: 14px
+            }
+
+            .header-title h1 {
+                font-size: 23px
+            }
+
+            .header-title p {
+                font-size: 13px
+            }
+
+            .menu-btn {
+                width: 45px;
+                height: 45px
+            }
+
+            .wrap {
+                padding: 22px 16px
+            }
+        }
+
+        @media(max-width:480px) {
+            .f {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Bluestock</h2><button class="close-menu" id="closeMenu">&times;</button>
+        </div>
+        <p class="menu-label">NAVIGATE</p>
+        <a href="dashboard.html"><span>▦</span> Dashboard</a>
+        <a href="trade-journal.html" class="active"><span>▤</span> Trade Journal</a>
+        <a href="fii-dii.html"><span>↗</span> FII/DII Tracker</a>
+        <a href="ipo.html"><span>▣</span> IPO Listings</a>
+        <a href="market-radar.html"><span>▥</span> Market Radar</a>
+        <a href="news.html"><span>▧</span> Market News</a>
+        <a href="tools.html"><span>▦</span> Tools</a>
+        <div class="menu-spacer"></div>
+        <a href="profile.html"><span>♙</span> Profile</a>
+        <button class="logout-link" id="logoutBtn"><span>⇥</span> Logout</button>
+        <a href="help.html" class="help-link"><span>ⓘ</span> Help &amp; Tools</a>
+    </aside>
+
+    <header class="top-header">
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">☰</button>
+        <div class="header-title">
+            <h1>Trade Journal</h1>
+            <p>Log every trade, track your P&amp;L and learn from your patterns</p>
+        </div>
+    </header>
+
+    <div class="main">
+
+        <div class="wrap">
+            <div class="stats">
+                <div class="stat"><small>Total Trades</small><b id="sTotal">0</b></div>
+                <div class="stat"><small>Win Rate</small><b id="sWin">0%</b></div>
+                <div class="stat"><small>Net P&amp;L</small><b id="sPnl">₹0</b></div>
+                <div class="stat"><small>Best Trade</small><b id="sBest" class="pos">₹0</b></div>
+            </div>
+
+            <div class="panel">
+                <div class="bar">
+                    <input id="q" placeholder="Search symbol or strategy…" oninput="render()">
+                    <select id="fs" onchange="render()">
+                        <option value="">All trades</option>
+                        <option value="win">Winners</option>
+                        <option value="loss">Losers</option>
+                        <option value="open">Open</option>
+                    </select>
+                    <button class="btn" onclick="openModal()">+ Add Trade</button>
+                </div>
+                <div class="tw">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Symbol</th>
+                                <th>Side</th>
+                                <th>Qty</th>
+                                <th>Entry</th>
+                                <th>Exit</th>
+                                <th>P&amp;L</th>
+                                <th>Strategy</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tb"></tbody>
+                    </table>
+                    <div class="empty" id="empty">No trades yet. Click <b>+ Add Trade</b> to log your first one.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+        <div class="box">
+            <h2 id="mt">Add Trade</h2>
+            <div class="f">
+                <div><label>Date</label><input type="date" id="fd"></div>
+                <div><label>Symbol</label><input id="fy" placeholder="e.g. RELIANCE"></div>
+                <div><label>Side</label><select id="fsd">
+                        <option>Buy</option>
+                        <option>Sell</option>
+                    </select></div>
+                <div><label>Quantity</label><input type="number" id="fq" min="1"></div>
+                <div><label>Entry price (₹)</label><input type="number" id="fe" step="0.05"></div>
+                <div><label>Exit price (₹) — blank if open</label><input type="number" id="fx" step="0.05"></div>
+                <div class="full"><label>Strategy</label><input id="fst"
+                        placeholder="Breakout, swing, IPO listing gain…"></div>
+                <div class="full"><label>Notes</label><textarea id="fn" rows="3"
+                        placeholder="Why did you take this trade? What did you learn?"></textarea></div>
+            </div>
+            <div class="foot"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn"
+                    onclick="save()">Save Trade</button></div>
+        </div>
+    </div>
+
+    <script>
+        const KEY = 'bs_trades';
+        let load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] } };
+        const store = d => localStorage.setItem(KEY, JSON.stringify(d));
+        let editId = null;
+        const $ = id => document.getElementById(id);
+        const inr = n => (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const pnl = t => t.exit === '' || t.exit == null ? null : (t.side === 'Buy' ? t.exit - t.entry : t.entry - t.exit) * t.qty;
+
+        const sbEl = $('sidebar'), ovEl = $('menuOverlay');
+        const openSb = () => { sbEl.classList.add('open'); ovEl.classList.add('show') };
+        const closeSb = () => { sbEl.classList.remove('open'); ovEl.classList.remove('show') };
+        $('menuBtn').onclick = openSb; $('closeMenu').onclick = closeSb; ovEl.onclick = closeSb;
+        $('logoutBtn').onclick = () => { localStorage.removeItem('token'); location.href = 'index.html' };
+
+        function render() {
+            const all = load(), q = $('q').value.toLowerCase(), f = $('fs').value;
+            let rows = all.filter(t => (t.symbol + t.strategy).toLowerCase().includes(q));
+            rows = rows.filter(t => { const p = pnl(t); return !f || (f === 'open' && p === null) || (f === 'win' && p > 0) || (f === 'loss' && p < 0) });
+            rows.sort((a, b) => b.date.localeCompare(a.date));
+            $('tb').innerHTML = rows.map(t => {
+                const p = pnl(t); return `<tr>
+    <td>${t.date}</td><td><b>${t.symbol}</b></td>
+    <td><span class="tag ${t.side === 'Buy' ? 'buy' : 'sell'}">${t.side}</span></td>
+    <td>${t.qty}</td><td>₹${t.entry}</td><td>${p === null ? '<span class="tag open">Open</span>' : '₹' + t.exit}</td>
+    <td class="${p > 0 ? 'pos' : p < 0 ? 'neg' : ''}">${p === null ? '—' : inr(p)}</td>
+    <td title="${(t.notes || '').replace(/"/g, '&quot;')}">${t.strategy || '—'}</td>
+    <td class="act"><button onclick="openModal('${t.id}')">Edit</button><button class="del" onclick="del('${t.id}')">Delete</button></td></tr>`
+            }).join('');
+            $('empty').style.display = rows.length ? 'none' : 'block';
+            const closed = all.map(pnl).filter(p => p !== null), wins = closed.filter(p => p > 0), net = closed.reduce((a, b) => a + b, 0);
+            $('sTotal').textContent = all.length;
+            $('sWin').textContent = closed.length ? Math.round(wins.length / closed.length * 100) + '%' : '0%';
+            $('sPnl').textContent = inr(net); $('sPnl').className = net > 0 ? 'pos' : net < 0 ? 'neg' : '';
+            $('sBest').textContent = inr(closed.length ? Math.max(...closed) : 0);
+        }
+
+        function openModal(id) {
+            editId = id || null;
+            const t = id ? load().find(x => x.id === id) : { date: new Date().toISOString().slice(0, 10), symbol: '', side: 'Buy', qty: '', entry: '', exit: '', strategy: '', notes: '' };
+            $('mt').textContent = id ? 'Edit Trade' : 'Add Trade';
+            $('fd').value = t.date; $('fy').value = t.symbol; $('fsd').value = t.side; $('fq').value = t.qty;
+            $('fe').value = t.entry; $('fx').value = t.exit; $('fst').value = t.strategy; $('fn').value = t.notes;
+            $('modal').classList.add('on');
+        }
+        function closeModal() { $('modal').classList.remove('on') }
+
+        function save() {
+            const t = {
+                id: editId || Date.now(), date: $('fd').value, symbol: $('fy').value.trim().toUpperCase(), side: $('fsd').value,
+                qty: +$('fq').value, entry: +$('fe').value, exit: $('fx').value === '' ? '' : +$('fx').value,
+                strategy: $('fst').value.trim(), notes: $('fn').value.trim()
+            };
+            if (!t.date || !t.symbol || !t.qty || !t.entry) { alert('Date, symbol, quantity and entry price are required.'); return }
+            let d = load();
+            d = editId ? d.map(x => x.id === editId ? t : x) : [...d, t];
+            store(d); closeModal(); render();
+        }
+        function del(id) { if (confirm('Delete this trade?')) { store(load().filter(t => t.id !== id)); render() } }
+
+        render();
+    </script>
+    <script src="js/trades-api.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bluestock | My Profile</title>
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: block;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f6fb;
+            color: #202b45;
+            font-family: Arial, sans-serif;
+        }
+
+        /* TOP HEADER */
+
+        .top-header {
+            width: 100%;
+            min-height: 125px;
+            background: #38317f;
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 25px 32px;
+            gap: 24px;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .menu-btn {
+            width: 52px;
+            height: 52px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border-radius: 11px;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .header-title,
+        .header-title h1,
+        .header-title p {
+            text-align: left;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 30px;
+            color: white;
+        }
+
+        .header-title p {
+            margin: 8px 0 0;
+            color: #e0e1ff;
+            font-size: 15px;
+        }
+
+        /* SIDE MENU */
+
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 99;
+        }
+
+        .menu-overlay.show {
+            display: block;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 260px;
+            height: 100vh;
+            background: white;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            transition: left 0.3s ease;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .sidebar-header h2 {
+            color: #38317f;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .close-menu {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            cursor: pointer;
+            color: #555;
+            width: auto !important;
+            padding: 0 !important;
+        }
+
+        .menu-label {
+            color: #8991a3;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 10px 12px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a,
+        .sidebar button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 5px;
+            text-decoration: none;
+            color: #47516a;
+            background: transparent;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active,
+        .sidebar button:hover {
+            background: #eeedff;
+            color: #5140d9;
+        }
+
+        .menu-spacer {
+            flex: 1;
+        }
+
+        .sidebar .logout-link {
+            color: #d93434;
+        }
+
+        .sidebar .help-link {
+            background: #f1efff;
+            color: #5140d9;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            padding: 30px 32px;
+        }
+
+        .profile-card {
+            max-width: 650px;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(20, 35, 70, 0.05);
+        }
+
+        .avatar {
+            width: 85px;
+            height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #eeedff;
+            color: #5140d9;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .profile-card h2 {
+            margin: 0;
+        }
+
+        .role {
+            color: #788198;
+            margin: 8px 0 0;
+        }
+
+        .profile-field {
+            margin-top: 24px;
+        }
+
+        .profile-field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #788198;
+            font-size: 14px;
+        }
+
+        .profile-field p {
+            margin: 0;
+            padding: 13px;
+            background: #f7f8fc;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .logout-main {
+            margin-top: 25px;
+            padding: 12px 18px;
+            background: #5140d9;
+            color: white;
+            border: 0;
+            border-radius: 9px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .logout-main:hover {
+            background: #4234b8;
+        }
+
+        @media (max-width: 600px) {
+            .top-header {
+                padding: 20px 16px;
+                gap: 14px;
+            }
+
+            .header-title h1 {
+                font-size: 23px;
+            }
+
+            .header-title p {
+                font-size: 13px;
+            }
+
+            .menu-btn {
+                width: 45px;
+                height: 45px;
+            }
+
+            .main {
+                padding: 22px 16px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-header">
+            <h2>Bluestock</h2>
+            <button class="close-menu" id="closeMenu" aria-label="Close navigation menu">&times;</button>
+        </div>
+
+        <p class="menu-label">NAVIGATE</p>
+
+        <a href="dashboard.html">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="trade-journal.html">
+            <span>▤</span> Trade Journal
+        </a>
+
+        <a href="fii-dii.html">
+            <span>↗</span> FII/DII Tracker
+        </a>
+
+        <a href="ipo.html">
+            <span>▣</span> IPO Listings
+        </a>
+
+        <a href="market-radar.html">
+            <span>▥</span> Market Radar
+        </a>
+
+        <a href="news.html">
+            <span>▧</span> Market News
+        </a>
+
+        <a href="tools.html">
+            <span>▦</span> Tools
+        </a>
+
+        <div class="menu-spacer"></div>
+
+        <a href="profile.html" class="active">
+            <span>♙</span> Profile
+        </a>
+
+        <button class="logout-link" id="logoutBtn">
+            <span>⇥</span> Logout
+        </button>
+
+        <a href="help.html" class="help-link">
+            <span>ⓘ</span> Help &amp; Tools
+        </a>
+
+    </aside>
+
+    <!-- TOP HEADER -->
+
+    <header class="top-header">
+
+        <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">
+            ☰
+        </button>
+
+        <div class="header-title">
+            <h1>My Profile</h1>
+            <p>View your account information</p>
+        </div>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <section class="profile-card">
+
+            <div class="avatar" id="avatar">U</div>
+
+            <h2 id="profileName">Loading...</h2>
+            <p class="role">Bluestock User</p>
+
+            <div class="profile-field">
+                <label>Full Name</label>
+                <p id="nameValue"></p>
+            </div>
+
+            <div class="profile-field">
+                <label>Email Address</label>
+                <p id="emailValue"></p>
+            </div>
+
+            <button class="logout-main" id="logoutMain">
+                Sign Out
+            </button>
+
+        </section>
+
+    </main>
+
+    <!-- HAMBURGER MENU SCRIPT -->
+
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("menuOverlay");
+
+        function openSidebar() {
+            sidebar.classList.add("open");
+            overlay.classList.add("show");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("open");
+            overlay.classList.remove("show");
+        }
+
+        document.getElementById("menuBtn").addEventListener("click", openSidebar);
+        document.getElementById("closeMenu").addEventListener("click", closeSidebar);
+        overlay.addEventListener("click", closeSidebar);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                closeSidebar();
+            }
+        });
+    </script>
+
+    <!-- EXISTING PROFILE FUNCTIONALITY -->
+
+    <script src="js/profile.js"></script>
+
+</body>
+
+</html>
