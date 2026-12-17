@@ -1,10 +1,10 @@
-const dns = require("node:dns");
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 require("dotenv").config();
 
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+
 const authRoutes = require("./routes/auth");
 const ipoRoutes = require("./routes/ipo");
 
@@ -12,13 +12,53 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+// MongoDB connection (reused between serverless requests)
+let dbConnectionPromise;
+
+async function connectDB() {
+    if (mongoose.connection.readyState === 1) {
+        return;
+    }
+
+    if (!process.env.MONGO_URI) {
+        throw new Error("MONGO_URI is missing");
+    }
+
+    if (!dbConnectionPromise) {
+        dbConnectionPromise = mongoose
+            .connect(process.env.MONGO_URI)
+            .catch((error) => {
+                dbConnectionPromise = null;
+                throw error;
+            });
+    }
+
+    await dbConnectionPromise;
+}
+
+// Connect to MongoDB before handling API requests
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("MongoDB connection failed:", error.message);
+
+        res.status(500).json({
+            message: "Database connection failed"
+        });
+    }
+});
+
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/ipos", ipoRoutes);
-app.use('/api/trades', require('./routes/trades'));
-app.use('/api/news', require('./routes/news'));
-app.use('/api/fiidii', require('./routes/fiidii'));
-app.use('/api/market', require('./routes/market'));
-app.use('/api/profile', require('./routes/profile'));
+app.use("/api/trades", require("./routes/trades"));
+app.use("/api/news", require("./routes/news"));
+app.use("/api/fiidii", require("./routes/fiidii"));
+app.use("/api/market", require("./routes/market"));
+app.use("/api/profile", require("./routes/profile"));
 
 // Basic backend test
 app.get("/", (req, res) => {
@@ -27,7 +67,7 @@ app.get("/", (req, res) => {
     });
 });
 
-// Database connection status
+// Database health check
 app.get("/api/health", (req, res) => {
     res.json({
         status: "OK",
@@ -38,25 +78,14 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-async function startServer() {
-    try {
-        if (!process.env.MONGO_URI) {
-            throw new Error("MONGO_URI is missing from backend/.env");
-        }
+// Local development only
+if (require.main === module) {
+    const PORT = process.env.PORT || 5000;
 
-        await mongoose.connect(process.env.MONGO_URI);
-
-        console.log("MongoDB Connected Successfully");
-
-        const PORT = process.env.PORT || 5000;
-
-        app.listen(PORT, () => {
-            console.log(`Server running at http://localhost:${PORT}`);
-        });
-    } catch (error) {
-        console.error("Backend startup failed:", error.message);
-        process.exit(1);
-    }
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
 }
 
-startServer();
+// Export Express app for Vercel
+module.exports = app;
