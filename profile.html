@@ -244,6 +244,84 @@
             background: #4234b8;
         }
 
+
+        /* EDIT PROFILE */
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn-row button,
+        .form-actions button {
+            width: auto !important;
+            margin-top: 0;
+        }
+
+        .btn-secondary {
+            padding: 12px 18px;
+            background: #fff;
+            color: #5140d9;
+            border: 1px solid #d7ddeb;
+            border-radius: 9px;
+            font-size: 14px;
+            cursor: pointer;
+            width: auto;
+        }
+
+        .btn-secondary:hover {
+            background: #f1efff;
+        }
+
+        .edit-form {
+            display: none;
+            margin-top: 24px;
+            padding: 20px;
+            background: #f7f8fc;
+            border-radius: 12px;
+        }
+
+        .edit-form h3 {
+            margin: 0 0 14px;
+            font-size: 17px;
+        }
+
+        .edit-form label {
+            display: block;
+            margin: 12px 0 6px;
+            color: #47516a;
+            font-size: 14px;
+        }
+
+        .edit-form input {
+            width: 100%;
+            margin: 0;
+            padding: 11px;
+            border: 1px solid #d7ddeb;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+        }
+
+        .form-msg {
+            min-height: 20px;
+            margin: 12px 0 0;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .form-actions button {
+            width: auto;
+            margin: 0;
+        }
+
         @media (max-width: 600px) {
             .top-header {
                 padding: 20px 16px;
@@ -369,9 +447,62 @@
                 <p id="emailValue"></p>
             </div>
 
-            <button class="logout-main" id="logoutMain">
-                Sign Out
-            </button>
+            <p class="form-msg" id="savedMsg" role="status"></p>
+
+            <div class="btn-row">
+                <button class="logout-main" id="editBtn" type="button">
+                    Edit Profile
+                </button>
+
+                <button class="btn-secondary" id="pwBtn" type="button">
+                    Change Password
+                </button>
+
+                <button class="btn-secondary" id="logoutMain" type="button" style="color:#d93434">
+                    Sign Out
+                </button>
+            </div>
+
+            <!-- EDIT NAME AND EMAIL -->
+
+            <div class="edit-form" id="editForm">
+                <h3>Edit your details</h3>
+
+                <label for="editName">Full name</label>
+                <input id="editName" type="text" maxlength="60" autocomplete="name">
+
+                <label for="editEmail">Email address</label>
+                <input id="editEmail" type="email" autocomplete="email">
+
+                <p class="form-msg" id="editMsg" role="status"></p>
+
+                <div class="form-actions">
+                    <button class="logout-main" id="editSave" type="button">Save changes</button>
+                    <button class="btn-secondary" id="editCancel" type="button">Cancel</button>
+                </div>
+            </div>
+
+            <!-- CHANGE PASSWORD -->
+
+            <div class="edit-form" id="pwForm">
+                <h3>Change your password</h3>
+
+                <label for="curPw">Current password</label>
+                <input id="curPw" type="password" autocomplete="current-password">
+
+                <label for="newPw">New password (at least 8 characters)</label>
+                <input id="newPw" type="password" autocomplete="new-password">
+
+                <label for="confPw">Confirm new password</label>
+                <input id="confPw" type="password" autocomplete="new-password">
+
+                <p class="form-msg" id="pwMsg" role="status"></p>
+
+                <div class="form-actions">
+                    <button class="logout-main" id="pwSave" type="button">Update password</button>
+                    <button class="btn-secondary" id="pwCancel" type="button">Cancel</button>
+                </div>
+            </div>
 
         </section>
 
@@ -407,6 +538,7 @@
     <!-- EXISTING PROFILE FUNCTIONALITY -->
 
     <script src="js/profile.js"></script>
+    <script src="js/profile-edit.js"></script>
 
 </body>
 

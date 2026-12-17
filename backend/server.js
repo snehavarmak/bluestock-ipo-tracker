@@ -18,6 +18,7 @@ app.use('/api/trades', require('./routes/trades'));
 app.use('/api/news', require('./routes/news'));
 app.use('/api/fiidii', require('./routes/fiidii'));
 app.use('/api/market', require('./routes/market'));
+app.use('/api/profile', require('./routes/profile'));
 
 // Basic backend test
 app.get("/", (req, res) => {

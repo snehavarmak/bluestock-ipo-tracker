@@ -6,6 +6,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bluestock IPO Platform</title>
     <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* SHOW / HIDE PASSWORD */
+
+        .password-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrap input {
+            width: 100%;
+            padding-right: 48px;
+        }
+
+        .password-wrap .toggle-pw {
+            position: absolute !important;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            width: 36px !important;
+            height: 36px;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 8px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .password-wrap .toggle-pw:hover {
+            background: rgba(81, 64, 217, 0.1) !important;
+            color: #5140d9;
+        }
+
+        .password-wrap .toggle-pw:focus-visible {
+            outline: 2px solid #5140d9;
+            outline-offset: 1px;
+        }
+
+        .password-wrap .toggle-pw svg {
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+        }
+
+        .password-wrap .toggle-pw [hidden] {
+            display: none;
+        }
+    </style>
 </head>
 
 <body>
@@ -30,8 +83,30 @@
             <input id="email" type="email" placeholder="Enter your email" required>
 
             <label for="password">Password</label>
-            <input id="password" type="password" placeholder="Enter your password" minlength="8"
-                autocomplete="current-password" required>
+
+            <div class="password-wrap">
+                <input id="password" type="password" placeholder="Enter your password" minlength="8"
+                    autocomplete="current-password" required>
+
+                <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password" aria-pressed="false"
+                    title="Show password">
+                    <!-- eye: shown while the password is hidden -->
+                    <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+
+                    <!-- eye with a line: shown while the password is visible -->
+                    <svg id="eyeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <path
+                            d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a19.77 19.77 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a19.86 19.86 0 0 1-3.17 4.19M14.12 14.12A3 3 0 1 1 9.88 9.88">
+                        </path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                </button>
+            </div>
 
             <button type="submit" class="primary-btn" id="submitBtn">
                 Sign In
@@ -40,6 +115,30 @@
             <p id="message" role="status"></p>
         </form>
     </div>
+
+    <script>
+        (function () {
+            const input = document.getElementById("password");
+            const btn = document.getElementById("togglePw");
+            const eyeOpen = document.getElementById("eyeOpen");
+            const eyeOff = document.getElementById("eyeOff");
+
+            btn.addEventListener("click", function () {
+                const show = input.type === "password";
+
+                input.type = show ? "text" : "password";
+                eyeOpen.hidden = show;
+                eyeOff.hidden = !show;
+
+                const label = show ? "Hide password" : "Show password";
+                btn.setAttribute("aria-label", label);
+                btn.setAttribute("aria-pressed", String(show));
+                btn.title = label;
+
+                input.focus();
+            });
+        })();
+    </script>
 
     <script src="js/auth.js"></script>
 </body>
