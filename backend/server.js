@@ -60,12 +60,18 @@ app.use("/api/fiidii", require("./routes/fiidii"));
 app.use("/api/market", require("./routes/market"));
 app.use("/api/profile", require("./routes/profile"));
 
-// Basic backend test
-app.get("/", (req, res) => {
-    res.json({
-        message: "Bluestock IPO Backend is running!"
-    });
-});
+// ---- Serve the website pages (only these files, never the backend folder or .env) ----
+const path = require("path");
+const SITE = path.join(__dirname, "..");
+
+app.use("/js", express.static(path.join(SITE, "js")));
+app.use("/css", express.static(path.join(SITE, "css")));
+
+const PAGES = ["index", "dashboard", "ipo", "profile", "trade-journal", "fii-dii",
+    "market-radar", "news", "tools", "help", "check"];
+
+app.get("/", (req, res) => res.sendFile(path.join(SITE, "index.html")));
+PAGES.forEach(p => app.get("/" + p + ".html", (req, res) => res.sendFile(path.join(SITE, p + ".html"))));
 
 // Database health check
 app.get("/api/health", (req, res) => {
